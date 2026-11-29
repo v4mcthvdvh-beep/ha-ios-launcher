@@ -1,0 +1,328 @@
+# iOS-style Home Assistant launcher - generic template.
+# Paste into: Settings > Dashboards > (dashboard) > Edit > Raw configuration editor.
+# Replace USER_ID_x, entity ids and navigation paths with your own.
+
+button_card_templates:
+  app:
+    show_state: false
+    hold_action:
+      action: none
+    grid_options:
+      columns: 3
+      rows: auto
+    variables:
+      color: rgba(120, 120, 128, 0.55)
+      badge_entity: ''
+    triggers_update: all
+    custom_fields:
+      badge: |-
+        [[[
+          if (!variables.badge_entity) return '';
+          const s = (states[variables.badge_entity] || {}).state;
+          const n = parseInt(s);
+          if (!isNaN(n)) return n > 0 ? String(n) : '';
+          return s === 'on' ? '!' : '';
+        ]]]
+    styles:
+      card:
+      - background: none
+      - box-shadow: none
+      - border: none
+      - padding: 2px 0
+      - height: clamp(92px, min(calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 210px) / 4 - 8px), calc(120px - (100vw - 375px) * 0.6)), 120px)
+      - position: relative
+      - overflow: visible
+      grid:
+      - grid-template-areas: '"i" "n"'
+      - grid-template-rows: 1fr min-content
+      img_cell:
+      - background: '[[[ return ''linear-gradient(155deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.08) 38%, rgba(255,255,255,0) 60%), '' + variables.color; ]]]'
+      - border-radius: 22.5%
+      - width: clamp(60px, min(calc(62px + ((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 210px) / 4 - 100px) * 0.35), calc(69px - (100vw - 375px) * 0.3)), 69px)
+      - height: clamp(60px, min(calc(62px + ((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 210px) / 4 - 100px) * 0.35), calc(69px - (100vw - 375px) * 0.3)), 69px)
+      - justify-self: center
+      - align-self: center
+      - border: 1px solid rgba(255,255,255,0.22)
+      - backdrop-filter: blur(14px) saturate(160%)
+      - -webkit-backdrop-filter: blur(14px) saturate(160%)
+      - box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), inset 0 -2px 6px rgba(0,0,0,0.25), 0 6px 14px rgba(0,0,0,0.5)
+      icon:
+      - width: 36px
+      - color: '#ffffff'
+      - filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35))
+      name:
+      - font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif
+      - font-size: 12px
+      - font-weight: '500'
+      - letter-spacing: -0.1px
+      - margin-top: 6px
+      - color: '#ffffff'
+      - text-shadow: 0 1px 2px rgba(0,0,0,0.6)
+      custom_fields:
+        badge:
+        - position: absolute
+        - top: 0px
+        - left: calc(50% + 18px)
+        - display: '[[[ if (!variables.badge_entity) return ''none''; const s = (states[variables.badge_entity] || {}).state; const n = parseInt(s); if (!isNaN(n)) return n > 0 ? ''flex'' : ''none''; return s === ''on'' ? ''flex'' : ''none''; ]]]'
+        - align-items: center
+        - justify-content: center
+        - min-width: 22px
+        - height: 22px
+        - padding: 0 6px
+        - box-sizing: border-box
+        - border-radius: 11px
+        - background: '#ff9f0a'
+        - color: '#ffffff'
+        - font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif
+        - font-size: 13px
+        - font-weight: '700'
+        - box-shadow: 0 1px 3px rgba(0,0,0,0.5)
+        - z-index: '2'
+  home_button:
+    name: Home
+    icon: mdi:chevron-left
+    show_name: true
+    show_state: false
+    layout: icon_name
+    tap_action:
+      action: navigate
+      navigation_path: /home-launcher/0
+    hold_action:
+      action: none
+    grid_options:
+      columns: 12
+      rows: auto
+    card_mod:
+      style: |
+        :host { display: block; height: 0; }
+        @media (min-width: 813px) { ha-card { top: calc(var(--header-height, 56px) + 8px) !important; } }
+    styles:
+      card:
+      - position: fixed
+      - top: 22px
+      - left: calc(34px - clamp(0px, (58px - env(safe-area-inset-top, 0px)) * 1000, 18px))
+      - height: 30px
+      - width: auto
+      - padding: 0 calc(12px - clamp(0px, (58px - env(safe-area-inset-top, 0px)) * 1000, 3px)) 0 2px
+      - z-index: '10'
+      - border-radius: 15px
+      - border: none
+      - background: rgba(20, 20, 20, 0.35)
+      - backdrop-filter: blur(10px)
+      - -webkit-backdrop-filter: blur(10px)
+      grid:
+      - grid-template-areas: '"i n"'
+      - grid-template-columns: 22px auto
+      - grid-template-rows: 30px
+      - align-items: center
+      - column-gap: 0px
+      icon:
+      - width: 22px
+      - height: 22px
+      - color: rgba(255, 255, 255, 0.85)
+      name:
+      - font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif
+      - font-size: calc(15px - clamp(0px, (58px - env(safe-area-inset-top, 0px)) * 1000, 2px))
+      - font-weight: '500'
+      - color: rgba(255, 255, 255, 0.85)
+      - padding-left: '0'
+      - justify-self: start
+      img_cell:
+      - width: 22px
+      - height: 22px
+      - justify-self: center
+  glow:
+    show_name: false
+    show_icon: false
+    show_state: false
+    tap_action:
+      action: none
+    hold_action:
+      action: none
+    grid_options:
+      columns: 12
+      rows: auto
+    variables:
+      glow: 'radial-gradient(120% 80% at 50% 0%, #1e3a5f 0%, #0b1526 55%, #000 100%)'
+    card_mod:
+      style: ':host { display: block; height: 0; }'
+    styles:
+      card:
+      - position: fixed
+      - inset: '0'
+      - z-index: '-1'
+      - pointer-events: none
+      - border-radius: '0'
+      - border: none
+      - background: '[[[ return variables.glow; ]]]'
+  weather_background:
+    show_name: false
+    show_icon: false
+    show_state: false
+    triggers_update: all
+    variables:
+      weather_entity: weather.home
+      rain_entity: ''
+      test: ''
+    tap_action:
+      action: none
+    hold_action:
+      action: none
+    grid_options:
+      columns: 12
+      rows: auto
+    card_mod:
+      style: ':host { display: block; height: 0; }'
+    extra_styles: |
+      @keyframes vallen { from { transform: translateY(-20vh) rotate(8deg); } to { transform: translateY(115vh) rotate(8deg); } }
+      @keyframes sneeuw { from { transform: translate(0, -10vh); } to { transform: translate(40px, 110vh); } }
+      @keyframes drijven { from { transform: translateX(-60vw); } to { transform: translateX(120vw); } }
+      @keyframes gloei { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .85; transform: scale(1.08); } }
+      @keyframes twinkel { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+      @keyframes flits { 0%, 92%, 100% { opacity: 0; } 93% { opacity: .35; } 95% { opacity: 0; } 96% { opacity: .25; } }
+      .weer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .weer i { position: absolute; display: block; }
+      .d { top: 0; width: 1.5px; height: 22px; background: linear-gradient(to bottom, transparent, rgba(170, 210, 255, .75)); animation: vallen linear infinite; }
+      .s { top: 0; border-radius: 50%; background: rgba(255, 255, 255, .85); filter: blur(.5px); animation: sneeuw linear infinite; }
+      .zon { top: -140px; right: -140px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 102, .55) 0%, rgba(255, 170, 0, .18) 40%, transparent 70%); animation: gloei 7s ease-in-out infinite; }
+      .wolk { left: 0; width: 340px; height: 120px; border-radius: 70px; background: rgba(205, 215, 230, .10); filter: blur(20px); animation: drijven linear infinite; }
+      .ster { width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: twinkel ease-in-out infinite; }
+      .flits { inset: 0; background: rgba(255, 255, 255, 1); animation: flits 9s linear infinite; }
+    custom_fields:
+      weer: |-
+        [[[
+          let s = (variables.test || (states[variables.weather_entity] || {}).state || '').toString();
+          // optional rain-radar sensor (mm/h): shows rain even when the forecast says 'cloudy' or 'fog'
+          const nr = parseFloat((states[variables.rain_entity] || {}).state) || 0;
+          if (!variables.test && nr >= 0.1 && !['rainy', 'pouring', 'lightning-rainy', 'snowy-rainy', 'snowy'].includes(s)) s = nr >= 2.5 ? 'pouring' : 'rainy';
+          const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+          let x = '';
+          if (['rainy', 'pouring', 'lightning-rainy', 'snowy-rainy'].includes(s)) {
+            const n = s === 'pouring' ? 70 : 40;
+            for (let i = 0; i < n; i++) x += '<i class="d" style="left:' + r(0, 100) + '%;animation-duration:' + r(0.7, 1.3) + 's;animation-delay:-' + r(0, 2) + 's;opacity:' + r(0.4, 0.9) + '"></i>';
+          }
+          if (['snowy', 'snowy-rainy'].includes(s)) {
+            for (let i = 0; i < 40; i++) { const z = r(3, 7); x += '<i class="s" style="left:' + r(0, 100) + '%;width:' + z + 'px;height:' + z + 'px;animation-duration:' + r(6, 12) + 's;animation-delay:-' + r(0, 12) + 's"></i>'; }
+          }
+          if (s === 'sunny') x += '<i class="zon"></i>';
+          if (s === 'clear-night') { for (let i = 0; i < 35; i++) x += '<i class="ster" style="left:' + r(0, 100) + '%;top:' + r(0, 45) + '%;animation-duration:' + r(2, 5) + 's;animation-delay:-' + r(0, 5) + 's"></i>'; }
+          if (['cloudy', 'partlycloudy', 'fog', 'rainy', 'pouring', 'lightning', 'lightning-rainy', 'snowy'].includes(s)) {
+            const k = s === 'partlycloudy' ? 2 : 4;
+            for (let i = 0; i < k; i++) x += '<i class="wolk" style="top:' + r(-3, 30) + '%;animation-duration:' + r(60, 110) + 's;animation-delay:-' + r(0, 100) + 's"></i>';
+          }
+          if (s === 'partlycloudy') x += '<i class="zon" style="opacity:.6"></i>';
+          if (['lightning', 'lightning-rainy'].includes(s)) x += '<i class="flits"></i>';
+          return '<div class="weer">' + x + '</div>';
+        ]]]
+    styles:
+      card:
+      - position: fixed
+      - inset: '0'
+      - z-index: '-1'
+      - pointer-events: none
+      - border-radius: '0'
+      - border: none
+      - background: transparent
+      - overflow: hidden
+      - padding: '0'
+      grid:
+      - display: block
+      custom_fields:
+        weer:
+        - position: absolute
+        - inset: '0'
+views:
+- title: Internet
+  path: '0'
+  type: sections
+  max_columns: 4
+  background: '#000000'
+  sections:
+  - type: grid
+    column_span: 4
+    cards:
+    - type: custom:button-card
+      template: home_button
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: markdown
+      text_only: true
+      grid_options:
+        columns: 12
+        rows: auto
+      content: |
+        {% set n = states('counter.internet_outages_today') | int(0) %}
+        {% set l = states('input_text.internet_last_outage') %}
+        {% if n > 0 %}<ha-alert alert-type="warning" title="{{ n }} outage(s) today">Last: {{ l }}</ha-alert>
+        {% else %}<ha-alert alert-type="success" title="No outages today">Last outage: {{ l if l not in ['', 'unknown', 'unavailable'] else 'none' }}</ha-alert>{% endif %}
+    - type: tile
+      entity: binary_sensor.internet_ping
+      name: Internet
+    - type: history-graph
+      title: Last 24 hours
+      hours_to_show: 24
+      entities:
+      - binary_sensor.internet_ping
+    - type: custom:button-card
+      name: mark-as-read
+      show_name: false
+      show_icon: false
+      show_state: false
+      triggers_update:
+      - counter.internet_unread
+      tap_action:
+        action: none
+      hold_action:
+        action: none
+      grid_options:
+        columns: 12
+        rows: auto
+      custom_fields:
+        x: '[[[ const n = parseInt((states[''counter.internet_unread''] || {}).state) || 0; if (n > 0) { hass.callService(''counter'', ''reset'', {entity_id: ''counter.internet_unread''}); } return ''''; ]]]'
+      styles:
+        card:
+        - height: 0px
+        - padding: '0'
+        - background: none
+        - border: none
+        - box-shadow: none
+        - overflow: hidden
+      card_mod:
+        style: ':host { display: block; height: 0; overflow: hidden; }'
+    - type: custom:button-card
+      template: glow
+      name: glow-default
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: custom:button-card
+      template: glow
+      name: glow-user-1
+      variables:
+        glow: 'radial-gradient(120% 80% at 50% 0%, #6b1414 0%, #260b0b 55%, #000 100%)'
+      visibility:
+      - condition: user
+        users:
+        - USER_ID_1
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: custom:button-card
+      template: glow
+      name: glow-user-2
+      variables:
+        glow: 'radial-gradient(120% 80% at 50% 0%, #6a2148 0%, #26101d 55%, #000 100%)'
+      visibility:
+      - condition: user
+        users:
+        - USER_ID_2
+      grid_options:
+        columns: 12
+        rows: auto
+    - type: custom:button-card
+      template: weather_background
+      name: weather-background
+      grid_options:
+        columns: 12
+        rows: auto
