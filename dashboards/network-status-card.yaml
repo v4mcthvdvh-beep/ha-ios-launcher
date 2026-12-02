@@ -1,0 +1,137 @@
+# Network status card (button-card)
+# One glass card with your internet connection, your router and every access point:
+# a glowing dot (green = online, orange = unreachable), the ping time and a speed label
+# (Fast / OK / Slow).
+#
+# Requirements: button-card, and the built-in Ping (ICMP) integration with one entry per host.
+# Enable each host's "average round trip time" sensor (disabled by default).
+#
+# Replace the example entity ids, names and IP addresses below with your own.
+# Speed labels: local devices Fast < 5 ms, OK 5-20 ms, Slow > 20 ms;
+# internet Fast < 30 ms, OK 30-100 ms, Slow > 100 ms.
+type: custom:button-card
+show_name: false
+show_icon: false
+show_state: false
+show_label: false
+tap_action:
+  action: none
+hold_action:
+  action: none
+variables:
+  internet:
+    name: Internet
+    badge: ISP
+    ping:
+    - binary_sensor.ping_1_1_1_1
+    - binary_sensor.ping_8_8_8_8
+    rtt: sensor.ping_1_1_1_1_round_trip_time_average
+    note: Via Cloudflare 1.1.1.1 and Google 8.8.8.8
+  router:
+    name: Router
+    badge: Modem · Router
+    ping: binary_sensor.router
+    rtt: sensor.router_round_trip_time_average
+    ip: 192.168.1.1
+  access_points:
+  - name: Hallway
+    ping: binary_sensor.ap_hallway
+    rtt: sensor.ap_hallway_round_trip_time_average
+    ip: 192.168.1.11
+  - name: Living room
+    ping: binary_sensor.ap_living_room
+    rtt: sensor.ap_living_room_round_trip_time_average
+    ip: 192.168.1.12
+  - name: Bedroom 1
+    ping: binary_sensor.ap_bedroom_1
+    rtt: sensor.ap_bedroom_1_round_trip_time_average
+    ip: 192.168.1.13
+  - name: Bedroom 2
+    ping: binary_sensor.ap_bedroom_2
+    rtt: sensor.ap_bedroom_2_round_trip_time_average
+    ip: 192.168.1.14
+  - name: Garden house
+    ping: binary_sensor.ap_garden_house
+    rtt: sensor.ap_garden_house_round_trip_time_average
+    ip: 192.168.1.15
+triggers_update:
+- binary_sensor.ping_1_1_1_1
+- binary_sensor.ping_8_8_8_8
+- sensor.ping_1_1_1_1_round_trip_time_average
+- binary_sensor.router
+- sensor.router_round_trip_time_average
+- binary_sensor.ap_hallway
+- sensor.ap_hallway_round_trip_time_average
+- binary_sensor.ap_living_room
+- sensor.ap_living_room_round_trip_time_average
+- binary_sensor.ap_bedroom_1
+- sensor.ap_bedroom_1_round_trip_time_average
+- binary_sensor.ap_bedroom_2
+- sensor.ap_bedroom_2_round_trip_time_average
+- binary_sensor.ap_garden_house
+- sensor.ap_garden_house_round_trip_time_average
+custom_fields:
+  network: |-
+    [[[
+    const S = states;
+    const V = variables;
+    const rel = (t) => { const m = Math.round((Date.now() - new Date(t)) / 60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min'; const h = Math.floor(m / 60); if (h < 24) return h + ' h'; return Math.floor(h / 24) + ' d'; };
+    const fms = (v, big) => isNaN(v) ? '' : (big ? Math.round(v) : v.toFixed(1)) + ' ms';
+    const sp = (ms, lan) => { if (isNaN(ms)) return ''; const lim = lan ? [5, 20] : [30, 100]; const k = ms < lim[0] ? ['fast','Fast',3] : (ms <= lim[1] ? ['ok','OK',2] : ['slow','Slow',1]); return '<span class="sp ' + k[0] + '"><span class="bars"><i class="' + (k[2] >= 1 ? 'f' : '') + '"></i><i class="' + (k[2] >= 2 ? 'f' : '') + '"></i><i class="' + (k[2] >= 3 ? 'f' : '') + '"></i></span>' + k[1] + '</span>'; };
+    const row = (o) => '<div class="r' + (o.big ? ' big' : '') + '"><div class="row"><div class="ic ' + (o.on ? 'on' : 'off') + '"><ha-icon icon="' + o.icon + '"></ha-icon></div><div class="tx"><div class="n"><span class="nm">' + o.name + '</span></div><div class="meta"><span class="bd">' + o.badge + '</span>' + (o.on && o.ms ? '<span class="ms">' + o.ms + '</span>' : '') + (o.on ? o.speed : '<span class="sp slow">' + o.off + '</span>') + '</div>' + (o.more ? '<div class="ip">' + o.more + '</div>' : '') + '</div><div class="dot ' + (o.on ? 'on' : 'off') + '"></div></div></div>';
+    const st = (e) => (S[e] || {}).state;
+    const I = V.internet, R = V.router;
+    const inet = (I.ping || []).some(e => st(e) === 'on');
+    const ib = S[(I.ping || [])[0]];
+    const ms = parseFloat(st(I.rtt));
+    const rb = S[R.ping]; const ron = !!rb && rb.state === 'on';
+    const rms = parseFloat(st(R.rtt));
+    let top = row({icon: 'mdi:web', name: I.name, badge: I.badge, on: inet, big: true, ms: fms(ms, true), speed: sp(ms, false), off: 'No internet' + (ib ? ' · ' + rel(ib.last_changed) : ''), more: I.note});
+    top += row({icon: 'mdi:router-network', name: R.name, badge: R.badge, on: ron, ms: fms(rms), speed: sp(rms, true), off: 'Unreachable' + (rb ? ' · ' + rel(rb.last_changed) : ''), more: R.ip});
+    let rows = '';
+    for (const a of V.access_points) {
+      const b = S[a.ping]; const on = !!b && b.state === 'on';
+      const p = parseFloat(st(a.rtt));
+      rows += row({icon: 'mdi:router-wireless', name: a.name, badge: a.badge || 'Wifi · Bridge', on: on, ms: fms(p), speed: sp(p, true), off: 'Unreachable · ' + (b ? rel(b.last_changed) : '?'), more: a.ip});
+    }
+    const css = '<style>' +
+     '.wrap{display:flex;flex-direction:column;gap:10px;text-align:left;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:#fff}' +
+     '.grp{background:rgba(255,255,255,.06);border-radius:16px;overflow:hidden;border:1.5px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}' +
+     '.r{position:relative}.r+.r:before{content:"";position:absolute;top:0;left:51px;right:0;height:1px;background:rgba(255,255,255,.08)}' +
+     '.row{display:flex;align-items:center;gap:11px;padding:7px 12px}.ip{font-size:11.5px;color:rgba(255,255,255,.45);margin-top:2px;font-variant-numeric:tabular-nums}' +
+     '.ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}.ic ha-icon{--mdc-icon-size:18px}' +
+     '.ic.on{background:rgba(48,209,88,.18);color:#30d158}.ic.off{background:rgba(255,159,10,.2);color:#ff9f0a}' +
+     '.tx{flex:1;min-width:0}.n{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}.nm{font-size:15px;font-weight:600;line-height:1.2}' +
+     '.ms{font-size:12px;font-weight:600;color:rgba(255,255,255,.7);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+     '.meta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}' +
+     '.bd{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:6px;color:rgba(255,255,255,.8);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}' +
+     '.big .ic{width:36px;height:36px;border-radius:10px}.big .ic ha-icon{--mdc-icon-size:22px}.big .nm{font-size:17px}' +
+     '.sp{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 8px 2px 7px;border-radius:999px}' +
+     '.sp.fast{color:#30d158;background:rgba(48,209,88,.15)}.sp.ok{color:#ffd60a;background:rgba(255,214,10,.15)}.sp.slow{color:#ff9f0a;background:rgba(255,159,10,.18)}' +
+     '.bars{display:flex;align-items:flex-end;gap:2px;height:10px}.bars i{display:block;width:3px;border-radius:1px;background:currentColor;opacity:.25}' +
+     '.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px}.bars i.f{opacity:1}' +
+     '.dot{width:12px;height:12px;border-radius:50%;flex:none}' +
+     '.dot.on{background:#30d158;box-shadow:0 0 10px 2px rgba(48,209,88,.7);animation:pl 2.4s ease-in-out infinite}' +
+     '.dot.off{background:#ff9f0a;box-shadow:0 0 10px 2px rgba(255,159,10,.75)}' +
+     '@keyframes pl{0%,100%{box-shadow:0 0 6px 1px rgba(48,209,88,.5)}50%{box-shadow:0 0 14px 4px rgba(48,209,88,.9)}}' +
+     '</style>';
+    return css + '<div class="wrap"><div class="grp">' + top + '</div><div class="grp">' + rows + '</div></div>';
+    ]]]
+styles:
+  card:
+  - padding: 8px
+  - border-radius: 22px
+  - background: rgba(20,20,22,0.55)
+  - backdrop-filter: blur(14px)
+  - -webkit-backdrop-filter: blur(14px)
+  - border: 1px solid rgba(255,255,255,0.08)
+  grid:
+  - grid-template-areas: '"network"'
+  - grid-template-columns: 1fr
+  - grid-template-rows: auto
+  custom_fields:
+    network:
+    - width: 100%
+grid_options:
+  columns: 12
+  rows: auto
