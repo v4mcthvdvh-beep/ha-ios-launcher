@@ -159,7 +159,6 @@ button_card_templates:
     show_name: false
     show_icon: false
     show_state: false
-    triggers_update: all
     variables:
       weather_entity: weather.home
       rain_entity: ''
@@ -300,7 +299,7 @@ views:
         action: none
       hold_action:
         action: none
-      name: '[[[ return new Date().toLocaleDateString(undefined, {weekday: ''long'', day: ''numeric'', month: ''long''}); ]]]'
+      name: '[[[ return new Date().toLocaleDateString(hass.language || undefined, {weekday: ''long'', day: ''numeric'', month: ''long''}); ]]]'
       grid_options:
         columns: full
         rows: auto
@@ -331,7 +330,7 @@ views:
         action: none
       hold_action:
         action: none
-      name: '[[[ const u = (user && user.name ? user.name.split('' '')[0] : ''''); const h = new Date().getHours(); const g = h < 6 ? ''Good night'' : h < 12 ? ''Good morning'' : h < 18 ? ''Good afternoon'' : ''Good evening''; return u ? g + '', '' + u : g; ]]]'
+      name: '[[[ const u = (user && user.name ? user.name.split('' '')[0] : ''''); const h = new Date().getHours(); const nl = (hass.language || '''').startsWith(''nl''); const g = h < 6 ? (nl ? ''Goedenacht'' : ''Good night'') : h < 12 ? (nl ? ''Goedemorgen'' : ''Good morning'') : h < 18 ? (nl ? ''Goedemiddag'' : ''Good afternoon'') : (nl ? ''Goedenavond'' : ''Good evening''); return u ? g + '', '' + u : g; ]]]'
       grid_options:
         columns: full
         rows: auto
@@ -583,6 +582,10 @@ views:
     - type: custom:button-card
       template: weather_background
       name: weather-background
+      # Redraw only when the weather changes. List your weather entity here,
+      # and your rain_entity too if you set one in the template.
+      triggers_update:
+      - weather.home
       grid_options:
         columns: 12
         rows: auto
