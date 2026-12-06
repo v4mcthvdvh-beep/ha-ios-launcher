@@ -20,7 +20,7 @@ Taken on an iPhone, with a Dutch interface. Names, entities, addresses and camer
 ## Features
 
 - **App grid:** 4×4 glassy app icons that resize to fill the screen without scrolling. Tested on an iPhone 12 and an iPhone Air.
-- **Header:** clock, date and a greeting ("Good afternoon, Alex") based on the logged-in user.
+- **Header:** clock, date and a greeting ("Good afternoon, Alex") based on the logged-in user. The greeting and date follow your Home Assistant language (Dutch and English included).
 - **Badges:** orange notification badges on app icons, driven by a `counter` or `binary_sensor`. A banner inside the app explains the badge, and opening the app resets the badge.
 - **Background glow:** a colored glow per user.
 - **Animated weather background:** rain, snow, sun, stars, clouds and lightning, based on your `weather` entity. It can also use an optional rain-radar sensor.
@@ -43,6 +43,7 @@ Taken on an iPhone, with a Dutch interface. Names, entities, addresses and camer
 4. Replace the placeholders:
    - `USER_ID_1`, `USER_ID_2`, `USER_ID_3`: user ids from *Settings → People → Users*, for the per-user glow and the robot.
    - `weather.home`: your weather entity. Optionally, set `rain_entity` in the `weather_background` template.
+   - On the `weather-background` card, list the same weather entity (and your `rain_entity`, if you use one) under `triggers_update`. The background only redraws when those change, so the rain doesn't jump around on every update elsewhere in Home Assistant.
    - `counter.*_unread`, `binary_sensor.garage_door` and the rest: your own badge entities.
 5. Optional: set the launcher as the default dashboard in *Settings → Dashboards*.
 
